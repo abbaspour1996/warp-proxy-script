@@ -1,0 +1,69 @@
+#!/bin/bash
+
+# مسیر ذخیره سایت‌ها
+SITE_LIST_FILE="warp_sites.txt"
+
+# بررسی اینکه فایل لیست سایت‌ها وجود داشته باشد یا نه
+if [ ! -f "$SITE_LIST_FILE" ]; then
+    touch "$SITE_LIST_FILE"
+    echo "لیست سایت‌ها ایجاد شد."
+fi
+
+# نمایش منو
+function show_menu {
+    echo "1. اضافه کردن سایت به لیست"
+    echo "2. نمایش لیست سایت‌ها"
+    echo "3. خروج"
+}
+
+# اضافه کردن سایت جدید
+function add_site {
+    echo "لطفاً آدرس سایت را وارد کنید (مانند: example.com):"
+    read site
+    if [[ -n "$site" ]]; then
+        echo "$site" >> "$SITE_LIST_FILE"
+        echo "سایت $site به لیست اضافه شد."
+    else
+        echo "آدرس سایت معتبر نیست."
+    fi
+}
+
+# نمایش لیست سایت‌ها
+function show_sites {
+    echo "لیست سایت‌های وارد شده:"
+    cat "$SITE_LIST_FILE"
+}
+
+# انجام تنظیمات پروکسی Socks5 برای سایت‌های وارد شده
+function setup_socks5_proxy {
+    while IFS= read -r site; do
+        echo "پیکربندی ترافیک برای سایت: $site"
+        # اینجا می‌توانید تنظیمات خاصی برای مسیریابی از طریق Warp اضافه کنید.
+        # برای مثال با استفاده از ProxyChains می‌توانید از این سایت‌ها عبور کنید:
+        # proxychains curl http://$site
+    done < "$SITE_LIST_FILE"
+}
+
+# منو را نمایش داده و از کاربر ورودی بگیریم
+while true; do
+    show_menu
+    echo "انتخاب کنید: "
+    read choice
+
+    case $choice in
+        1)
+            add_site
+            ;;
+        2)
+            show_sites
+            setup_socks5_proxy
+            ;;
+        3)
+            echo "خروج از برنامه."
+            exit 0
+            ;;
+        *)
+            echo "لطفاً یک گزینه معتبر وارد کنید."
+            ;;
+    esac
+done
